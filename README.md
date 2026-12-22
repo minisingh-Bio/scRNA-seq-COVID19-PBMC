@@ -35,4 +35,4 @@ Four PBMC samples (exon-count matrices used for downstream mature mRNA analysis;
 - **Packages:** `Seurat`, `DoubletFinder`, `SingleR`, `celldex`, `SummarizedExperiment`, `monocle3`, `CellChat`, `enrichR`, `ggplot2`, `patchwork`, `ggrepel`, `dplyr`, `Matrix`, `BiocParallel`, `igraph`
 
 ## Repository Files
-- `scRNA-seq-analysis` – Full end-to-end R analysis script 
+- `scRNA-seq-analysis.R` – Full end-to-end R analysis script
