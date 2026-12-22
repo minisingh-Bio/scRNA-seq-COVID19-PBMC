@@ -12,7 +12,6 @@ library(monocle3)
 library(CellChat)
 library(ggrepel)
 
-# (1)load the data
 data_folder <- getwd()
 
 files <- sort(list.files(
@@ -46,7 +45,6 @@ for (i in seq_along(files)) {
 cat("\n")
 
 print(paste('This has 3 different matrix for each sample:', toString(names(data ))))
-#This has 3 different matrix for each sample:exon, intron and spanning
 
 cat("\n")
 
@@ -67,7 +65,6 @@ print(lapply(slist, dim))
 print(lapply(slist, function(x) {
   head(x@meta.data)
 }))
-# (2)add metadata
 
 given_data <- data.frame(
   Sample = c("COVID556", "COVID557", "COVID558", "HIP043"),
@@ -90,7 +87,6 @@ print(head(slist$COVID558@meta.data))
 
 cat("\n")
 
-# (3)report raw data information
 
 report <- data.frame(
   Sample = character(),
@@ -151,15 +147,12 @@ for (i in names(slist)) {
 }
 
 par(mfrow = c(1, 1))
-# (4)save your objects
 
 saveRDS(slist, file = "TASK OF WEEK1.rds")
 
-#week2
 slist <- readRDS("TASK OF WEEK1.rds")
 
 print(names(slist))
-# (5.1)QC & filtering
 for (i in names(slist)) {
 
   slist[[i]][["percent.mt"]] <-
@@ -265,7 +258,6 @@ qc_summary <- data.frame(
 
 print(qc_summary)
 
-# (5.2)normalization and feature selection
 
 for (i in names(slist)) {
   slist[[i]] <- NormalizeData(
@@ -298,7 +290,6 @@ print(plot_var_labeled)
 
 print(paste("mostly cell markers & immune genes, &  keep only variable genes next to cut noise from flat genes & speed up PCA"))
 
-# (5.3)doblet removal
 
 for (i in names(slist)) {
   slist[[i]] <- ScaleData(slist[[i]], verbose = FALSE)
@@ -360,7 +351,6 @@ print(qc_summary)
 
 print(paste("2 low ount cells stuck together can still have normal total counts and pass Task 5.1, while DoubletFinder catches their mixed cell-type profile in PCA space.  cells only double up within the same sample and have different cell counts, doublet rates, and pK , merging first makes fake cross sample doublets and messes up neighbour. "))
 
-# (5.4)merging
 
 merged_obj <- merge(slist[[1]], y = slist[2:4], add.cell.ids = names(slist))
 merged_obj <- FindVariableFeatures(merged_obj, nfeatures = 2000, verbose = FALSE)
@@ -385,7 +375,7 @@ p4 <- DimPlot(integrated_obj, reduction = "umap", group.by = "Condition") + ggti
 
 print((p1 | p2) / (p3 | p4))
 
-#bonus
+
 raw_dir <- getwd()
 all_rds <- list.files(raw_dir, pattern = "cell\\.counts\\.matrices\\.rds$", full.names = TRUE)
 
@@ -409,7 +399,6 @@ print(tapply(bonus_df$Intron_Frac, list(bonus_df$Sample, bonus_df$Status), media
 
 print(paste("Removed cells have a higher intronic fraction than kept cells. Intronic reads  nuclear pre-mRNA vs. cytoplasmic exonic mRNA, so shifts reveal cell damage and help filter bad cells alongside percent.mt"))
 
-# (6.1) dimensionality reduction
 
 DefaultAssay(merged_obj) <- "RNA"
 merged_obj <- RunPCA(merged_obj, npcs = 50, verbose = FALSE)
@@ -435,7 +424,6 @@ cat("Cumulative variance (top 15 PCs of 50) - Integrated:", round(sum(pct_integ[
 
 selected_pcs <- 1:15
 
-#(6.2)clustering
 merged_obj <- RunUMAP(merged_obj, reduction = "pca", dims = selected_pcs, verbose = FALSE)
 integrated_obj <- RunUMAP(integrated_obj, reduction = "pca", dims = selected_pcs, verbose = FALSE)
 
@@ -507,7 +495,6 @@ DefaultAssay(integrated_obj) <- "integrated"
 saveRDS(merged_obj, file = "week2_merged_A.rds")
 saveRDS(integrated_obj, file = "week2_integrated_B.rds")
 
-#week3
 
 out_A <- "week3_merged_A_annotated.rds"
 out_B <- "week3_integrated_B_annotated.rds"
@@ -564,7 +551,6 @@ p_b <- DimPlot(
 
 print(p_a | p_b)
 
-#(7.2)
 if (!exists("merged_obj") && file.exists("week3_merged_A_annotated.rds")) {
   merged_obj <- readRDS("week3_merged_A_annotated.rds")
 }
@@ -614,7 +600,6 @@ Idents(integrated_obj) <- clust_col_B
 chosen_obj <- integrated_obj
 DefaultAssay(chosen_obj) <- "RNA"
 
-#(7.3)
 
 Idents(chosen_obj) <- "integrated_snn_res.0.4"
 DefaultAssay(chosen_obj) <- "RNA"
@@ -751,7 +736,6 @@ p_feat_3 <- FeaturePlot(
 
 print(p_vln_3 / p_feat_3)
 
-#7.4
 
 
 if (!exists("chosen_obj") && file.exists("week3_B_manual_annotated.rds")) {
@@ -801,7 +785,7 @@ p_prop_grouped <- ggplot(prop_df, aes(x = manual_celltype, y = Percent, fill = o
 
 print(p_prop_stacked / p_prop_grouped)
 
-#8
+
 
 if (!exists("chosen_obj") && file.exists("week3_B_manual_annotated.rds")) {
   chosen_obj <- readRDS("week3_B_manual_annotated.rds")
@@ -935,7 +919,7 @@ p_dot_mono_samples <- DotPlot(
   ggtitle("ISGs, HLA Class II & Pro-inflammatory Cytokines in CD14 Monocytes by Sample")
 print(p_dot_mono_samples)
 
-#9
+
 
 
 
@@ -986,12 +970,12 @@ p_go_down <- ggplot(head(go_down, 10), aes(x = reorder(Term, -log10(P.value)), y
 p_enrich_mono <- p_go_up / p_go_down
 print(p_enrich_mono)
 
-#week4
+
 
 obj <- chosen_obj
 DefaultAssay(obj) <- "RNA"
 
-# 10.1
+
 to_cds <- function(seu, use_part = FALSE) {
   cnt <- GetAssayData(seu, layer = "counts")
   cds <- new_cell_data_set(cnt, seu@meta.data, data.frame(gene_short_name = rownames(cnt), row.names = rownames(cnt)))
@@ -1009,7 +993,7 @@ print(
     plot_cells(cds_all, color_cells_by = "manual_celltype", label_leaves = FALSE, label_branch_points = FALSE)
 )
 
-# 10.2
+
 bcells <- subset(obj, subset = manual_celltype %in% c("B", "PB"))
 bcells <- RunUMAP(FindClusters(FindNeighbors(RunPCA(ScaleData(FindVariableFeatures(bcells)), npcs = 30, verbose = FALSE), dims = 1:15), resolution = 0.3), dims = 1:15)
 
@@ -1050,7 +1034,7 @@ print(
                            color_cells_by = "subcluster", ncol = 2)
 )
 
-# 10.3
+
 mono <- subset(obj, subset = manual_celltype %in% c("Mono", "CD14", "CD16"))
 mono <- FindVariableFeatures(mono)
 mono <- ScaleData(mono)
@@ -1107,7 +1091,7 @@ p_mono_2 <- plot_cells(cds_mono_cd16, color_cells_by = "subcluster", label_cell_
   plot_cells(cds_mono_cd16, color_cells_by = "pseudotime", label_leaves = FALSE, label_branch_points = FALSE)
 print(p_mono_2)
 
-# 11
+
 DefaultAssay(chosen_obj) <- "RNA"
 
 obj_no_rbc <- subset(chosen_obj, subset = manual_celltype != "RBC")
