@@ -41,22 +41,8 @@ for (i in seq_along(files)) {
     project = names[i]
   )
 }
+    
 
-cat("\n")
-
-print(paste('This has 3 different matrix for each sample:', toString(names(data ))))
-
-cat("\n")
-
-
-print(paste('Exon: Reads asigned to exonic regions in genes
-            Intron: Reads assigned to intronic regions in genes'))
-cat("\n")       
-
-
-print(paste('Selected exon for its mature mRNA which provides clean info for down stram analysis.  '))
-
-cat("\n")
 
 print(names(slist))
 
@@ -124,7 +110,6 @@ print(report)
 cat("\n")       
 
 
-print(paste('nCount_RNA: Sum of all UMI counts across genes for each cell (matrix column) and for nFeature_RNA: Number of genes with a non-zero count in each cell (matrix column). '))
 
 cat("\n")
 
@@ -170,7 +155,6 @@ for (i in names(slist)) {
   print(summary(slist[[i]]$percent.mt))
 }
 
-print(paste("Mitochondrial percentage helps to identify low quality cells because it can be seen in damaged or stressed cells, that's why it is used as a QC metric."))
 
 
 
@@ -242,8 +226,6 @@ slist[["HIP043"]] <- subset(
 )
 
 
-print(paste("Low nFeature/nCount (>200–300 / >300–400): Cuts at the log10 ≈ 2.5 valley/left tail; removes empty droplets and debris.High nFeature/nCount (<2500–3000 / <8000–10000): Cuts off the right tail (log10 > 3.4 / 3.9); removes doublets. High percent.mt (<15%): Cuts off the tail past the 2–10% peak; removes dead/ruptured cells."))
-
 
 cells_after <- sapply(slist, ncol)
 
@@ -275,7 +257,6 @@ for (i in names(slist)) {
   )
 }
 
-print(paste(" this scales each gene's count by the cell's total UMIs, multiplies by 10,000, and takes the log1p and fixes differences in sequencing depth between cells & tames extreme count values so comparisons aren't skewed."))
 
 top10_HIP043 <- head(VariableFeatures(slist[["HIP043"]]), 10)
 print(top10_HIP043)
@@ -288,7 +269,6 @@ plot_var_labeled <- LabelPoints(
 )
 print(plot_var_labeled)
 
-print(paste("mostly cell markers & immune genes, &  keep only variable genes next to cut noise from flat genes & speed up PCA"))
 
 
 for (i in names(slist)) {
@@ -316,7 +296,6 @@ par(mfrow = c(1, 1))
 
 print(optimal_pK)
 
-print(paste("took highest bcmetric peak as here singlets and artificial doublets separate best."))
 expected_rates <- c(
   COVID556 = 0.03,
   COVID557 = 0.03,
@@ -349,7 +328,6 @@ qc_summary$Doublets_Removed <- doublets_removed
 qc_summary$Cells_Remaining <- sapply(slist, ncol)
 print(qc_summary)
 
-print(paste("2 low ount cells stuck together can still have normal total counts and pass Task 5.1, while DoubletFinder catches their mixed cell-type profile in PCA space.  cells only double up within the same sample and have different cell counts, doublet rates, and pK , merging first makes fake cross sample doublets and messes up neighbour. "))
 
 
 merged_obj <- merge(slist[[1]], y = slist[2:4], add.cell.ids = names(slist))
@@ -397,7 +375,6 @@ bonus_df <- do.call(rbind, lapply(names(sample_map), function(s) {
 boxplot(Intron_Frac ~ Status + Sample, data = bonus_df, col = c("lightblue", "salmon"), las = 2, ylab = "Intronic UMI Fraction", main = "Intronic UMI Fraction: Kept vs Removed (Task 5.1)")
 print(tapply(bonus_df$Intron_Frac, list(bonus_df$Sample, bonus_df$Status), median))
 
-print(paste("Removed cells have a higher intronic fraction than kept cells. Intronic reads  nuclear pre-mRNA vs. cytoplasmic exonic mRNA, so shifts reveal cell damage and help filter bad cells alongside percent.mt"))
 
 
 DefaultAssay(merged_obj) <- "RNA"
