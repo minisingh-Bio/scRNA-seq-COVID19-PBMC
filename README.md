@@ -2,7 +2,6 @@
 
 An end-to-end single-cell RNA sequencing (scRNA-seq) analysis pipeline in R comparing peripheral blood mononuclear cells (PBMCs) from three COVID-19 patients and one healthy donor.
 
-> *Coursework project developed as part of the M.Sc. in Bioinformatics program at Saarland University.*
 
 ## Dataset Overview
 Four PBMC samples (exon-count matrices used for downstream mature mRNA analysis; raw `.rds` count matrices are excluded due to file size):
